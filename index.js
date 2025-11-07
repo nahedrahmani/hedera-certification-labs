@@ -80,6 +80,21 @@ async function environmentSetup() {
   const associateReceipt = await associateSubmit.getReceipt(client);
   console.log("🔗 Association status:", associateReceipt.status.toString());
 
+  // BALANCE CHECK BEFORE TRANSFER
+    var balanceCheckTx = await new AccountBalanceQuery()
+            .setAccountId(myAccountId)
+            .execute(client);
+    console.log(
+            "- Treasury balance: " + balanceCheckTx.tokens.get(tokenId) +
+                    " units of token ID " + tokenId);
+
+    var balanceCheckTx = await new AccountBalanceQuery()
+            .setAccountId(newAccountId)
+            .execute(client);
+    console.log(
+            "- new's balance: " + balanceCheckTx.tokens.get(tokenId) +
+                    " units of token ID " + tokenId + "\n");
+                    
   // TRANSFER TOKEN
   const transferTx = await new TransferTransaction()
     .addTokenTransfer(tokenId, myAccountId, -10)
@@ -89,7 +104,22 @@ async function environmentSetup() {
 
   const transferSubmit = await transferTx.execute(client);
   const transferReceipt = await transferSubmit.getReceipt(client);
-  console.log("💸 Transfer status:", transferReceipt.status.toString());
+  console.log("💸 token Transfer status:", transferReceipt.status.toString());
+
+    // BALANCE CHECK BEFORE TRANSFER
+    var balanceCheckTx = await new AccountBalanceQuery()
+            .setAccountId(myAccountId)
+            .execute(client);
+    console.log(
+            "- Treasury balance: " + balanceCheckTx.tokens.get(tokenId) +
+                    " units of token ID " + tokenId);
+
+    var balanceCheckTx = await new AccountBalanceQuery()
+            .setAccountId(newAccountId)
+            .execute(client);
+    console.log(
+            "- new's balance: " + balanceCheckTx.tokens.get(tokenId) +
+                    " units of token ID " + tokenId + "\n");
 }
 
 environmentSetup().catch((err) => {
