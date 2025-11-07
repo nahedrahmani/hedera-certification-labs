@@ -1,4 +1,4 @@
-const { Client,PrivateKey, AccountCreateTransaction, AccountBalanceQuery, Hbar, TransferTransaction } = require("@hashgraph/sdk") ;
+const { Client,PrivateKey, AccountCreateTransaction, AccountBalanceQuery, Hbar, TransferTransaction , AccountId } = require("@hashgraph/sdk") ;
 require('dotenv').config();
 
 async function environmentSetup() {
@@ -12,54 +12,20 @@ async function environmentSetup() {
     
     }
 
-    //Create your Hedera Testnet client
-    const client = Client.forTestnet();
-
-    //create your local client
-    const node =
-
-    //Set your account as the client's operator
-    client.setOperator(myAccountId,myPrivateKey);
-
-    //set the default maximum transaction fee (in Hbar)
-    client.setDefaultMaxTransactionFee(new Hbar(100));
-
-    //set the maximum payment for queries (in Hbar)
-    client.setMaxQueryPayment(new Hbar(50));
-
-    //create new keys
-    const newAccountPrivateKey = PrivateKey.generateED25519();
-    const newAccountPublicKey = newAccountPrivateKey.publicKey;
+    //Create your local client
+     const node = {"127.0.0.1:50211": new AccountId(3)};
+     const client = Client.forNetwork(node).setMirrorNetwork("127.0.0.1:5600");
+     client.setOperator(AccountId.fromString("0.0.2"),PrivateKey.fromString("302e020100300506032b65700422042091132178e72057a1d7528025956fe39b0b847f200ab59b2fdd367017f3087137"));
 
     const newAccount = await new AccountCreateTransaction()
-        .setKey(newAccountPublicKey)
-        .setInitialBalance(Hbar.fromTinybars(1000))
+        .setKey(PrivateKey.fromString("3030020100300706052b8104000a042204203947557e55575207e10cf62a31d254d8706328611e38ee3169482bbc81fd09ca"))
+        .setInitialBalance(new Hbar(1))
         .execute(client);
 
     // Get the new account ID
-    const getReceipt = await newAccount.getReceipt(client);
-    const newAccountId = getReceipt.accountId;
-
-    //log the account ID
-    console.log("the new account ID is: " + newAccountId);
-
-    //verify the account balance
-    const accountBalance = await new AccountBalanceQuery()
-        .setAccountId(newAccountId)
-        .execute(client);
-
-    console.log("the new account balance is: " + accountBalance.hbars.toTinybars()+" tinybar.");
-
-    //create the transfer transaction
-    const sendHbar = await new TransferTransaction()
-        .addHbarTransfer(myAccountId, Hbar.fromTinybars(-1000)) //sending account
-        .addHbarTransfer(newAccountId, Hbar.fromTinybars(1000)) //receiving account
-        .execute(client);
-
-        //verify the transaction reached consensus
-        const transactionReceipt = await sendHbar.getReceipt(client);
-        console.log("the transfer transaction from my account to the new account was: " + transactionReceipt.status.toString());
-
+    const receipt = await newAccount.getReceipt(client);
+    const newAccountId = receipt.accountId;
+    console.log(newAccountId);
 
 }
 environmentSetup();
